@@ -16,6 +16,19 @@ Pelo Visual Studio, selecione `projeto-geral` como projeto de inicialização e 
 
 Os cadastros usam o EF Core InMemory. Eles ficam disponíveis entre requisições e são descartados quando a aplicação encerra.
 
+### Compilar com `dotnet build` e executar a DLL
+
+Na pasta que contém `projeto-geral.slnx`, execute:
+
+```powershell
+dotnet build .\projeto-geral\projeto-geral.csproj -c Debug
+cd .\projeto-geral\bin\Debug\net10.0
+$env:ASPNETCORE_ENVIRONMENT = 'Development'
+dotnet .\projeto-geral.dll --urls http://localhost:8080
+```
+
+A API fica disponível em `http://localhost:8080`. O ambiente `Development` habilita o [Swagger](http://localhost:8080/swagger/index.html).
+
 ## Endpoints
 
 | Método | Rota | Operação |
