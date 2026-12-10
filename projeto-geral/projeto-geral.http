@@ -1,0 +1,14 @@
+@projeto_geral_HostAddress = http://localhost:5222
+
+GET {{projeto_geral_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###
+
+POST {{projeto_geral_HostAddress}}/api/validacoes
+Content-Type: application/json
+
+{
+  "cpf": "529.982.247-25",
+  "email": "pessoa@exemplo.com"
+}
