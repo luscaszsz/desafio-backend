@@ -1,0 +1,10 @@
+# Saídas de compilação e testes do .NET
+[Bb]in/
+[Oo]bj/
+TestResults/
+
+# Configurações locais das IDEs
+/.vs/
+/.idea/
+*.user
+*.suo
