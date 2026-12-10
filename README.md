@@ -45,9 +45,9 @@ As **Data Annotations** mantêm as regras de entrada próximas dos campos nos DT
 
 - Em `ValidacaoRequestDto`, `[RegularExpression]` exige a máscara `000.000.000-00` para o CPF. Para o e-mail, exige um único `@`, texto dos dois lados, ausência de espaços e o sufixo `.com` em minúsculas.
 - No endpoint de validação, os campos são opcionais. Valores nulos ou vazios chegam ao serviço e recebem `"inválido"`. Um CPF com a máscara correta e dígitos verificadores incorretos também recebe `"inválido"` em uma resposta `200 OK`.
-- No cadastro, `required` exige a presença das propriedades no JSON, `[Required]` valida os campos obrigatórios e `[Range]` rejeita idade negativa. O DTO implementa `IValidatableObject` para rejeitar itens de interesse nulos, vazios ou compostos só de espaços.
+- No cadastro, `required` exige a presença das propriedades no JSON e `[Required]` valida os campos obrigatórios. `[StringLength]` limita o nome a 100 caracteres e `[Range]` aceita idades de 0 a 120 anos, inclusive. O DTO implementa `IValidatableObject` para rejeitar itens de interesse nulos, vazios ou compostos só de espaços.
 
-O `ValidacaoService` concentra a regra de CPF que verifica os dois dígitos e rejeita sequências de dígitos iguais. O cadastro já reutiliza essa regra em `PessoasController` e devolve `400 Bad Request` quando o CPF tem formato correto mas falha nessa verificação.
+Em `POST /api/v1/pessoas`, as Data Annotations conferem o formato do CPF. Em seguida, o `PessoasController` chama `ValidacaoService.ValidarCpf` para verificar os dois dígitos e rejeitar sequências de dígitos iguais. Se o CPF falhar nessa etapa, a API retorna `400 Bad Request` no campo `Cpf`. O controller só chama `PessoasService.Criar` depois que o CPF passa pelas duas verificações.
 
 ## Testes automatizados
 
@@ -61,4 +61,3 @@ Os testes de integração xUnit iniciam a API em memória e exercitam o endpoint
 
 - **Edição de publicações.** Adicionar um endpoint `PUT` para modificar publicações existentes.
 - **Autenticação JWT e autorização por papel.** Validar o token e usar políticas baseadas nas roles para definir quais endpoints cada perfil pode acessar. Uma divisão inicial seria `Leitor` para consulta, `Operador` para cadastro e validação, e `Administrador` para exclusão. A política final deve refletir quem pode consultar os dados de pessoas.
-- **Integrar os fluxos de pessoas e validação pela camada de serviço.** Hoje o controller de pessoas chama diretamente a regra de CPF. A evolução é incorporar essa verificação ao fluxo de cadastro em `PessoasService`, reutilizando o `ValidacaoService` nos dois fluxos. Assim, todo cadastro passa pela mesma definição de CPF válido, inclusive se o serviço ganhar outro ponto de entrada.

@@ -11,9 +11,10 @@ public class CriarPessoaDto : IValidatableObject
 
     // required exige a presença no JSON. [Required] rejeita nome nulo, vazio ou só com espaços.
     [Required]
+    [StringLength(100, ErrorMessage = "O nome deve ter no máximo 100 caracteres.")]
     public required string Nome { get; init; }
 
-    [Range(0, int.MaxValue)]
+    [Range(0, 120, ErrorMessage = "A idade deve estar entre 0 e 120 anos.")]
     public required int Idade { get; init; }
 
     // A lista deve ser informada. Use [] para cadastrar sem interesses.

@@ -9,9 +9,8 @@ public class PessoasService(PessoasDbContext banco)
 {
     public PessoaResponseDto[] Listar()
     {
-        // A listagem é somente leitura, então o EF pode carregar as pessoas sem rastrear mudanças.
         // Include traz os interesses junto com cada pessoa.
-        var pessoas = banco.Pessoas.AsNoTracking().Include(pessoa => pessoa.Interesses)
+        var pessoas = banco.Pessoas.Include(pessoa => pessoa.Interesses)
             .ToList();
         return pessoas.Select(ParaDto).ToArray();
     }
@@ -53,7 +52,7 @@ public class PessoasService(PessoasDbContext banco)
             return false;
         }
 
-        // A exclusão em cascata remove também os interesses carregados.
+        // exclusão em cascata.
         banco.Pessoas.Remove(pessoa);
         banco.SaveChanges();
         return true;
