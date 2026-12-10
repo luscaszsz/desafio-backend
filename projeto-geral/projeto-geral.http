@@ -1,11 +1,6 @@
-@projeto_geral_HostAddress = http://localhost:5222
+@projeto_geral_HostAddress = http://localhost:8080
 
-GET {{projeto_geral_HostAddress}}/weatherforecast/
-Accept: application/json
-
-###
-
-POST {{projeto_geral_HostAddress}}/api/validacoes
+POST {{projeto_geral_HostAddress}}/api/v1/validacoes
 Content-Type: application/json
 
 {

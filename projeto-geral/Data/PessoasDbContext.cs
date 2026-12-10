@@ -9,9 +9,9 @@ public class PessoasDbContext(DbContextOptions<PessoasDbContext> options) : DbCo
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
-        // O CPF identifica uma pessoa. Cada par CPF + interesse identifica um vínculo.
+        // O CPF identifica uma pessoa. Cada vínculo tem um ID gerado pelo EF.
         modelBuilder.Entity<Pessoa>().HasKey(pessoa => pessoa.Cpf);
-        modelBuilder.Entity<PessoaInteresse>().HasKey(item => new { item.Cpf, item.Interesse });
+        modelBuilder.Entity<PessoaInteresse>().HasKey(item => item.Id);
 
         // O CPF em PessoaInteresse é a FK. Ao excluir a pessoa, seus interesses são removidos.
         modelBuilder.Entity<Pessoa>()

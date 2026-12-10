@@ -4,9 +4,9 @@ using projeto_geral.Services;
 
 namespace projeto_geral.Controllers;
 
-// Se a validação do DTO falhar, o ASP.NET Core retorna HTTP 400 antes de executar a ação.
+// Se a validação do DTO falhar, o Core retorna HTTP 400 antes de executar a ação.
 [ApiController]
-[Route("api/pessoas")]
+[Route("api/v1/pessoas")]
 public class PessoasController(PessoasService pessoas) : ControllerBase
 {
     [HttpGet]
@@ -36,14 +36,6 @@ public class PessoasController(PessoasService pessoas) : ControllerBase
         return pessoa is null
             ? Conflict(new ProblemDetails { Title = "Já existe uma pessoa com esse CPF." })
             : CreatedAtAction(nameof(Buscar), new { cpf = pessoa.Cpf }, pessoa);
-    }
-
-    [HttpPut("{cpf}")]
-    public ActionResult<PessoaResponseDto> Atualizar(string cpf, DadosPessoaDto dados)
-    {
-        // O CPF na rota identifica a pessoa. O corpo contém os dados editáveis.
-        var pessoa = pessoas.Atualizar(cpf, dados);
-        return pessoa is null ? NotFound() : Ok(pessoa);
     }
 
     [HttpDelete("{cpf}")]

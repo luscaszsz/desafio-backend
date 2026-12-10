@@ -5,7 +5,7 @@ using projeto_geral.Services;
 namespace projeto_geral.Controllers;
 
 [ApiController]
-[Route("api/validacoes")]
+[Route("api/v1/validacoes")]
 public class ValidacoesController(ValidacaoService validacaoService) : ControllerBase
 {
     [HttpPost]

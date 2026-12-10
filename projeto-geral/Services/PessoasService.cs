@@ -12,7 +12,7 @@ public class PessoasService(PessoasDbContext banco)
         // A listagem é somente leitura, então o EF pode carregar as pessoas sem rastrear mudanças.
         // Include traz os interesses junto com cada pessoa.
         var pessoas = banco.Pessoas.AsNoTracking().Include(pessoa => pessoa.Interesses)
-            .OrderBy(pessoa => pessoa.Cpf).ToList();
+            .ToList();
         return pessoas.Select(ParaDto).ToArray();
     }
 
@@ -31,24 +31,16 @@ public class PessoasService(PessoasDbContext banco)
             return null;
         }
 
-        var pessoa = new Pessoa { Cpf = dados.Cpf, Nome = dados.Nome, Idade = dados.Idade };
-        AplicarDados(pessoa, dados);
-        // Add registra a pessoa e seus interesses no contexto. SaveChanges grava os dados.
-        banco.Pessoas.Add(pessoa);
-        banco.SaveChanges();
-        return ParaDto(pessoa);
-    }
+        var pessoa = new Pessoa { Cpf = dados.Cpf, Nome = dados.Nome.Trim(), Idade = dados.Idade };
 
-    public PessoaResponseDto? Atualizar(string cpf, DadosPessoaDto dados)
-    {
-        var pessoa = BuscarComInteresses(cpf);
-        if (pessoa is null)
+        // Cria um vínculo para cada item recebido e remove espaços nas pontas.
+        foreach (var interesse in dados.Interesses)
         {
-            return null;
+            pessoa.Interesses.Add(new PessoaInteresse { Cpf = pessoa.Cpf, Interesse = interesse.Trim() });
         }
 
-        // Como a pessoa foi carregada com rastreamento, o EF detecta as alterações ao salvar.
-        AplicarDados(pessoa, dados);
+        // Add registra a pessoa e seus interesses no contexto. SaveChanges grava os dados.
+        banco.Pessoas.Add(pessoa);
         banco.SaveChanges();
         return ParaDto(pessoa);
     }
@@ -71,21 +63,6 @@ public class PessoasService(PessoasDbContext banco)
     {
         return banco.Pessoas.Include(pessoa => pessoa.Interesses)
             .SingleOrDefault(pessoa => pessoa.Cpf == cpf);
-    }
-
-    private static void AplicarDados(Pessoa pessoa, DadosPessoaDto dados)
-    {
-        pessoa.Nome = dados.Nome.Trim();
-        pessoa.Idade = dados.Idade;
-
-        // Remove espaços nas pontas e elimina interesses duplicados.
-        var interesses = dados.Interesses.Select(interesse => interesse.Trim()).ToHashSet(StringComparer.Ordinal);
-        // Preserva os vínculos em comum. Só remove os ausentes e adiciona os novos.
-        pessoa.Interesses.RemoveAll(item => !interesses.Contains(item.Interesse));
-        foreach (var interesse in interesses.Except(pessoa.Interesses.Select(item => item.Interesse)))
-        {
-            pessoa.Interesses.Add(new PessoaInteresse { Cpf = pessoa.Cpf, Interesse = interesse });
-        }
     }
 
     private static PessoaResponseDto ParaDto(Pessoa pessoa)

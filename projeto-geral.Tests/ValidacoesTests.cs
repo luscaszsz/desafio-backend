@@ -9,7 +9,7 @@ namespace projeto_geral.Tests;
 public class ValidacoesTests(WebApplicationFactory<Program> app)
     : IClassFixture<WebApplicationFactory<Program>>
 {
-    private const string Rota = "/api/validacoes";
+    private const string Rota = "/api/v1/validacoes";
     private const string CpfValido = "529.982.247-25";
     private const string EmailValido = "pessoa@exemplo.com";
 
