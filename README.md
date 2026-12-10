@@ -4,15 +4,15 @@ API em C# e ASP.NET Core (.NET 10) para validar CPF e e-mail e gerenciar cadastr
 
 ## Como rodar localmente
 
-Com o SDK do .NET 10 instalado, execute na raiz do repositório:
+Com o SDK do .NET 10 instalado, abra no PowerShell a pasta que contém `projeto-geral.slnx`. Depois execute:
 
 ```powershell
-dotnet run --project ./projeto-geral/projeto-geral.csproj --launch-profile http
+dotnet run --project .\projeto-geral\projeto-geral.csproj --launch-profile http
 ```
 
-Com a API rodando no perfil `http`, abra o [Swagger UI](http://localhost:8080/swagger/index.html) para testar os endpoints ou consulte o [documento OpenAPI](http://localhost:8080/openapi/v1.json).
+É possivel utilizar http://localhost:8080/swagger/index.html para testar os endpoints ou algum serviço de testes como Postman.
 
-No Visual Studio, abra `projeto-geral.slnx`, selecione `projeto-geral` como projeto de inicialização e execute com o perfil `http`.
+Pelo Visual Studio, selecione `projeto-geral` como projeto de inicialização e execute.
 
 Os cadastros usam o EF Core InMemory. Eles ficam disponíveis entre requisições e são descartados quando a aplicação encerra.
 
@@ -37,17 +37,17 @@ Exemplo de corpo para cadastrar uma pessoa:
 }
 ```
 
-O CPF é a chave primária de `Pessoa` e a chave estrangeira em `PessoaInteresse`. Cada vínculo tem um ID próprio, então um interesse pode aparecer mais de uma vez. Envie `[]` para cadastrar uma pessoa sem interesses.
+O CPF é a chave primária de `Pessoa` e a chave estrangeira em `PessoaInteresse`. Cada vínculo tem um ID próprio. Envie `[]` para cadastrar uma pessoa sem interesses.
 
 ## Decisões de validação
 
-As **Data Annotations** mantêm as regras de entrada próximas dos campos nos DTOs. Com `[ApiController]`, o ASP.NET Core valida o corpo antes de executar a ação e responde com `400 Bad Request` e os erros por campo quando uma regra falha.
+As **Data Annotations** mantêm as regras de entrada. Com `[ApiController]`, o Core valida o corpo antes de executar a ação e responde com `400 Bad Request` e os erros por campo quando uma regra falha.
 
-- Em `ValidacaoRequestDto`, `[RegularExpression]` exige a máscara `000.000.000-00` para o CPF. Para o e-mail, exige um único `@`, texto dos dois lados, ausência de espaços e o sufixo `.com` em minúsculas.
+- Em `ValidacaoRequestDto`, `[RegularExpression]` mapeia mascaras para cpf e email.
 - No endpoint de validação, os campos são opcionais. Valores nulos ou vazios chegam ao serviço e recebem `"inválido"`. Um CPF com a máscara correta e dígitos verificadores incorretos também recebe `"inválido"` em uma resposta `200 OK`.
-- No cadastro, `required` exige a presença das propriedades no JSON e `[Required]` valida os campos obrigatórios. `[StringLength]` limita o nome a 100 caracteres e `[Range]` aceita idades de 0 a 120 anos, inclusive. O DTO implementa `IValidatableObject` para rejeitar itens de interesse nulos, vazios ou compostos só de espaços.
+- No cadastro de pessoa `[StringLength]` limita o nome a 100 caracteres e `[Range]` aceita idades de 0 a 120 anos. O DTO implementa `IValidatableObject` para rejeitar interesse nulos, vazios ou compostos só de espaços.
 
-Em `POST /api/v1/pessoas`, as Data Annotations conferem o formato do CPF. Em seguida, o `PessoasController` chama `ValidacaoService.ValidarCpf` para verificar os dois dígitos e rejeitar sequências de dígitos iguais. Se o CPF falhar nessa etapa, a API retorna `400 Bad Request` no campo `Cpf`. O controller só chama `PessoasService.Criar` depois que o CPF passa pelas duas verificações.
+Em `POST /api/v1/pessoas`, as Data Annotations conferem o formato do CPF. Em seguida, o `PessoasController` chama `ValidacaoService.ValidarCpf` digito e numeros iguais. Se o CPF falhar nessa etapa, a API retorna `400 Bad Request` no campo `Cpf`. O controller só chama `PessoasService.Criar` depois que o CPF passa pelas duas verificações.
 
 ## Testes automatizados
 
@@ -55,9 +55,9 @@ Em `POST /api/v1/pessoas`, as Data Annotations conferem o formato do CPF. Em seg
 dotnet test ./projeto-geral.slnx
 ```
 
-Os testes de integração xUnit iniciam a API em memória e exercitam o endpoint de validação, incluindo os resultados por campo e os erros de formato.
-
 ## Evoluções previstas
 
 - **Edição de publicações.** Adicionar um endpoint `PUT` para modificar publicações existentes.
-- **Autenticação JWT e autorização por papel.** Validar o token e usar políticas baseadas nas roles para definir quais endpoints cada perfil pode acessar. Uma divisão inicial seria `Leitor` para consulta, `Operador` para cadastro e validação, e `Administrador` para exclusão. A política final deve refletir quem pode consultar os dados de pessoas.
+- **Melhorar documentação OpenApi.** Adicionar exemplos válidos e descrição de endpoints.
+- **Melhorar retornos de erro.**
+- **Autenticação JWT e autorização por papel.** Validar o token e usar políticas baseadas nas roles para definir quais endpoints cada perfil pode acessar. Uma divisão inicial seria `Leitor` para consulta, `Operador` para cadastro e validação, e `Administrador` para exclusão.
