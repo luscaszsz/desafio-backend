@@ -21,7 +21,7 @@ Os cadastros usam o EF Core InMemory. Eles ficam disponíveis entre requisiçõe
 Na pasta que contém `projeto-geral.slnx`, execute:
 
 ```powershell
-dotnet build .\projeto-geral\projeto-geral.csproj -c Debug
+dotnet build .\projeto-geral\projeto-geral.csproj
 cd .\projeto-geral\bin\Debug\net10.0
 $env:ASPNETCORE_ENVIRONMENT = 'Development'
 dotnet .\projeto-geral.dll --urls http://localhost:8080
