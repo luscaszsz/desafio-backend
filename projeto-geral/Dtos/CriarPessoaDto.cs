@@ -17,13 +17,13 @@ public class CriarPessoaDto : IValidatableObject
     [Range(0, 120, ErrorMessage = "A idade deve estar entre 0 e 120 anos.")]
     public required int Idade { get; init; }
 
-    // A lista deve ser informada. Use [] para cadastrar sem interesses.
+    // A lista deve ser informada. [] vazio é sem interesses.
     [Required]
     public required List<string> Interesses { get; init; }
 
     public IEnumerable<ValidationResult> Validate(ValidationContext validationContext)
     {
-        // Os atributos validam a lista como um todo. Aqui conferimos cada item.
+        // Os atributos validam a lista como um todo. Cada item.
         if (Interesses.Any(string.IsNullOrWhiteSpace))
         {
             yield return new ValidationResult("Informe interesses não vazios.", [nameof(Interesses)]);

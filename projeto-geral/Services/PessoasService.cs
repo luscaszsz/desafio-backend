@@ -66,7 +66,7 @@ public class PessoasService(PessoasDbContext banco)
 
     private static PessoaResponseDto ParaDto(Pessoa pessoa)
     {
-        // A resposta expõe os interesses como uma lista de textos em ordem consistente.
+        // A resposta expõe os interesses como uma lista de textos em ordem.
         return new PessoaResponseDto(pessoa.Cpf, pessoa.Nome, pessoa.Idade,
             pessoa.Interesses.Select(item => item.Interesse).Order(StringComparer.Ordinal).ToArray());
     }

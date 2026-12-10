@@ -9,7 +9,7 @@ public class ValidacaoService
 
     public ValidacaoResponseDto Validar(ValidacaoRequestDto dados)
     {
-        // O DTO valida o formato do e-mail. Aqui só conferimos se ele foi preenchido.
+        // O DTO valida o formato. aqui começa a validação de fato;
         return new ValidacaoResponseDto(
             ValidarCpf(dados.Cpf) ? VALIDO : INVALIDO,
             string.IsNullOrEmpty(dados.Email) ? INVALIDO : VALIDO);
@@ -46,7 +46,7 @@ public class ValidacaoService
         }
 
         // Se o resto da divisão por 11 for 0 ou 1, o verificador é 0.
-        // Nos demais casos, o verificador é 11 menos o resto.
+        // Se nao, o verificador é 11 menos o resto.
         var resto = soma % 11;
         return resto < 2 ? 0 : 11 - resto;
     }

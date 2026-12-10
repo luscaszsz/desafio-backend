@@ -6,6 +6,6 @@ public class Pessoa
     public required string Nome { get; set; }
     public int Idade { get; set; }
 
-    // O EF usa esta coleção para acessar os vínculos com os interesses da pessoa.
+    // O framework acessa os interesses de acordo com cada pessoa.
     public List<PessoaInteresse> Interesses { get; } = [];
 }
